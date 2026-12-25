@@ -5,6 +5,15 @@
 <meta name="robots" content="noindex,nofollow">
 <title>Конструктор дома</title>
 <meta name="claude:search" content="Трёхмерный конструктор частного дома. Посетитель задаёт размеры, двигает стены на плане, расставляет комнаты и выбирает стены из арболита, кирпича или бруса, крышу, окна, дверь, отопление и постройки на участке, видит плюсы и минусы каждого варианта и крутит дом со всех сторон летом и зимой. В конце получает готовую заявку с кодом дома. Другие названия: 3D-конфигуратор дома, калькулятор дома без цен.">
+<meta name="description" content="Задайте размеры, подвиньте стены, выберите материалы и посмотрите свой дом в 3D снаружи и внутри.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:title" content="Соберите свой дом в 3D">
+<meta property="og:description" content="Задайте размеры, подвиньте стены, выберите материалы и посмотрите свой дом в 3D снаружи и внутри.">
+<meta property="og:image" content="https://ktoyuraa.github.io/dombulid/preview.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;800&display=swap" media="print" onload="this.media='all'">
 <style>
@@ -44,7 +53,7 @@ h1,h2,h3,p,ul{margin:0;padding:0}
 </style>
 <section id="scene" tabindex="0" aria-label="Трёхмерный вид дома. Стрелки поворачивают дом">
   <div id="cap"><h1>Соберите свой дом</h1><p id="hint">Крутите дом мышкой или пальцем</p></div>
-  <p id="nogl">Этот браузер не показывает 3D. Выбирать варианты и собрать заявку всё равно можно.</p>
+  <p id="nogl"></p>
   <div class="view" id="light">
     <button type="button" id="b-winter" aria-pressed="false">Зима</button>
     <button type="button" id="b-eve" aria-pressed="false">Вечер</button>
@@ -96,6 +105,7 @@ output{font-weight:800;font-size:22px}
 #sum li{display:grid;grid-template-columns:104px minmax(0,1fr) auto;gap:10px;align-items:center;border-bottom:1px solid var(--line);padding:4px 0;font-size:15px;line-height:1.35}
 #sum span{color:var(--soft)}
 #sum button{border:0;background:none;color:var(--brick);font-weight:600;min-height:44px;padding:0 4px;font-size:14px}
+@media(max-width:400px){#sum li{grid-template-columns:82px minmax(0,1fr) auto;gap:8px;font-size:14px}}
 #code{font-weight:800;overflow-wrap:anywhere}
 .go{display:grid;gap:8px;margin-top:16px}
 .go a,.go button,#nav button{display:grid;place-items:center;text-align:center;min-height:50px;border-radius:10px;font-weight:600;text-decoration:none;border:1.5px solid var(--line);background:var(--bg);padding:8px 16px}
@@ -466,7 +476,7 @@ const three=()=>{
 
   /* свет */
   const mood=()=>{ground.material.color.set(winter?0xdfe7ee:0x86aa60);caps.forEach(c=>c.visible=winter);
-    hemi.intensity=eve?.42:.66;hemi.color.set(eve?0x8fa3d8:0xffffff);hemi.groundColor.set(winter?0xc8d4de:0x8a9a78);sun.intensity=eve?.26:.6;sun.color.set(eve?0xff9f73:0xfff1d6);
+    hemi.intensity=eve?.42:winter?.6:.66;hemi.color.set(eve?0x8fa3d8:0xffffff);hemi.groundColor.set(winter?0xc8d4de:0x8a9a78);sun.intensity=eve?.26:winter?.44:.6;sun.color.set(eve?0xff9f73:0xfff1d6);
     glassM.emissive.set(eve?0xd98f3a:0);glassM.color.set(eve?0x4a3a22:0x7fa9c0);sc.fog.color.set(eve?0x9a7a86:winter?0xe6f0f5:0xcfe9f3);
     box.classList.toggle('eve',eve);box.classList.toggle('winter',winter)};
 
@@ -566,7 +576,7 @@ const STEPS=[
   <h3>Земля</h3>${opts('land',LAND)}<h3>Как планируете покупать</h3>${opts('pay',PAY)}
   <div class="go">${CONTACT.vk?`<a class="main" id="vk" href="https://vk.me/${CONTACT.vk}" target="_blank" rel="noopener">Скопировать и открыть ВКонтакте</a>`:''}${CONTACT.phone?`<a href="tel:${CONTACT.phone.replace(/[^+\d]/g,'')}">Позвонить: ${CONTACT.phone}</a>`:''}</div>
   <p id="say" role="status"></p>
-  <p class="small">${CONTACT.vk?'Вставьте скопированный текст в сообщение, и мы посчитаем именно ваш дом.':'Пробная версия: здесь появятся кнопка ВКонтакте и телефон, когда вы пришлёте контакты.'}</p>
+  <p class="small">${CONTACT.vk?'Вставьте скопированный текст в сообщение, и мы посчитаем именно ваш дом.':'Это демо. В рабочей версии здесь кнопка, по которой заявка приходит строителю, а в конструкторе его дома, материалы и контакты.'}</p>
   <h3>Код дома</h3><p id="code">${encode()}</p><div class="row" style="margin-top:8px"><input id="cin" placeholder="Вставьте код" aria-label="Код чужого дома" autocomplete="off" spellcheck="false"><button type="button" id="open">Открыть</button></div>
   <div class="go"><button type="button" id="reset">Собрать заново</button></div>
   <p class="small" style="margin-top:16px">Картинка примерная, она не заменяет проект. Точный состав и возможность постройки определяет строитель после осмотра участка. Это не публичная оферта.</p>`,.6,.3]];
@@ -626,7 +636,7 @@ body.addEventListener('pointerup',drop);body.addEventListener('pointercancel',dr
 let lastW=0;const roBody=new ResizeObserver(()=>{if(body.clientWidth!==lastW){lastW=body.clientWidth;if(step===1&&!drag)show(true)}});roBody.observe(body);
 
 const start=d=>{let o=decode(location.hash);if(!o&&d&&d.c)o=decode(d.c);if(!o)try{o=decode(localStorage.getItem('dom'))}catch(e){}
-  if(o)S=o;if(d&&d.v===2&&d.s>=0)step=Math.min(STEPS.length-1,d.s);inside=step===1;G=three();if(!G)$('nogl').style.display='grid';show();if(G){G.mood();G.build();view()}};
+  if(o)S=o;if(d&&d.v===2&&d.s>=0)step=Math.min(STEPS.length-1,d.s);inside=step===1;G=three();if(!G){$('nogl').textContent='Этот браузер не показывает 3D. Выбирать варианты и собрать заявку всё равно можно.';$('nogl').style.display='grid'}show();if(G){G.mood();G.build();view()}};
 addEventListener('hashchange',()=>{const o=decode(location.hash);if(o)set(o)});
 const hot=window.claude&&window.claude.hot;
 if(hot&&hot.snapshot)hot.snapshot(()=>({v:2,c:encode(),s:step}));
